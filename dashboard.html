@@ -117,6 +117,7 @@ input:focus,select:focus{border-color:var(--green)}
   <a href="#dashboard" class="nav-link active"><i class="ti ti-layout-dashboard"></i><span>DASHBOARD</span></a>
   <a href="#houses" class="nav-link"><i class="ti ti-home"></i><span>HOUSES</span></a>
   <a href="#tenants" class="nav-link"><i class="ti ti-users"></i><span>TENANTS</span></a>
+  <a href="#payments" class="nav-link"><i class="ti ti-receipt"></i><span>MALIPO</span></a>
   <a href="#reminders" class="nav-link"><i class="ti ti-message"></i><span>REMINDERS</span></a>
 
   <div class="profile">
@@ -154,6 +155,10 @@ input:focus,select:focus{border-color:var(--green)}
   <section class="panel" id="houses">
     <div class="panel-head">
       <h2>HOUSES</h2>
+      <button class="btn" id="importHouses" hidden onclick="importLocalHouses()">Hamisha nyumba za zamani</button>
+      <button class="btn" id="exportHouses" hidden onclick="exportLocalHouses()">Pakua nyumba za zamani</button>
+      <button class="btn" type="button" onclick="document.getElementById('houseImportFile').click()">Pakia nyumba</button>
+      <input id="houseImportFile" type="file" accept=".json,application/json" hidden>
       <button class="btn" onclick="openModal('houseModal')"><i class="ti ti-plus"></i> Ongeza Nyumba</button>
     </div>
     <div class="house-grid" id="houseGrid"></div>
@@ -171,6 +176,16 @@ input:focus,select:focus{border-color:var(--green)}
           <th>Kodi (TZS)</th><th>Tarehe ya Mwisho</th><th>Kitendo</th>
         </tr></thead>
         <tbody id="tenantsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="payments">
+    <div class="panel-head"><h2>Historia ya Malipo</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mpangaji</th><th>Nyumba / Chumba</th><th>Kiasi</th><th>Alilipa</th><th>Tarehe ya Kodi</th><th>Inayofuata</th></tr></thead>
+        <tbody id="paymentsBody"></tbody>
       </table>
     </div>
   </section>
@@ -259,38 +274,137 @@ input:focus,select:focus{border-color:var(--green)}
   </div>
 </div>
 
+<div class="modal" id="linkModal">
+  <div class="modal-content">
+    <div class="modal-head"><h2>Unganisha Nyumba</h2>
+      <button class="close" type="button" onclick="closeModal('linkModal')">&times;</button></div>
+    <form id="linkForm">
+      <p id="linkDescription"></p>
+      <label for="linkHouse">Chagua nyumba ya mpangaji</label>
+      <select id="linkHouse" required></select>
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('linkModal')">Ghairi</button>
+        <button class="btn" type="submit">Hifadhi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="paymentModal">
+  <div class="modal-content">
+    <div class="modal-head"><h2>Rekodi Malipo</h2>
+      <button class="close" type="button" onclick="closeModal('paymentModal')">&times;</button></div>
+    <form id="paymentForm">
+      <p id="paymentDescription"></p>
+      <label for="paidOn">Tarehe aliyolipa</label>
+      <input id="paidOn" type="date" required>
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('paymentModal')">Ghairi</button>
+        <button class="btn" type="submit">Hifadhi malipo kamili</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-// Nyumba zinabaki kwenye kivinjari; wapangaji wanahifadhiwa na backend.
-// Override this value with the deployed backend URL before publishing the dashboard.
-const API_BASE = (window.KODI_API_BASE || "http://localhost:8080") + "/api";
-let houses = JSON.parse(localStorage.getItem("mollelHouses")) || [];
+// API iko kwenye seva inayotoa ukurasa huu.
+const API_BASE = (window.KODI_API_BASE || window.location.origin).replace(/\/$/, "") + "/api";
+let houses = [];
 let tenants = [];
+let payments = [];
+let linkingTenant = null;
+let payingTenant = null;
 
 function toTenantView(t){
-  return {...t, houseId: t.houseId || null, endDate: t.nextPaymentDate || t.endDate};
+  return {...t, endDate: t.nextPaymentDate || t.endDate};
 }
 
 async function apiRequest(path, options={}){
-  const response=await fetch(API_BASE+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  const response=await fetch(API_BASE+path,{
+    ...options,headers:{"Content-Type":"application/json",...(options.headers||{})}
+  });
   if(!response.ok){
-    const body=await response.text();
-    throw new Error(body || `HTTP ${response.status}`);
+    throw new Error("HTTP " + response.status);
   }
   return response.status===204 ? null : response.json();
 }
 
-async function loadTenants(){
+async function loadData(){
   try {
-    tenants=(await apiRequest("/tenants")).map(toTenantView);
+    const [houseData, tenantData, paymentData]=await Promise.all([
+      apiRequest("/houses"), apiRequest("/tenants"), apiRequest("/payments")
+    ]);
+    houses=houseData;
+    tenants=tenantData.map(toTenantView);
+    payments=paymentData;
     renderAll();
   } catch(error) {
-    document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani. Washa Spring Boot kwenye port 8080 kisha refresh ukurasa.</td></tr>';
+    document.getElementById("houseGrid").textContent="Imeshindikana kupata taarifa kutoka backend. Hakikisha Spring Boot imewashwa.";
+    document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani.</td></tr>';
+    document.getElementById("paymentsBody").innerHTML='<tr><td colspan="6" class="empty">Historia haipatikani.</td></tr>';
   }
 }
 
-function saveData(){
-  localStorage.setItem("mollelHouses",JSON.stringify(houses));
+function legacyHouses(){
+  try { return JSON.parse(localStorage.getItem("mollelHouses")) || []; }
+  catch(error) { return []; }
 }
+
+function exportLocalHouses(){
+  const blob=new Blob([JSON.stringify(legacyHouses(),null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="nyumba-za-zamani.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function importLocalHouses(items=legacyHouses()){
+  try {
+    const current=await apiRequest("/houses");
+    for(const old of items){
+      if(!old || typeof old.name!=="string" || typeof old.location!=="string" ||
+         !Number.isInteger(Number(old.rooms)) || Number(old.rooms)<1){
+        throw new Error("Faili ina taarifa zisizo sahihi.");
+      }
+      const existing=current.find(h=>h.name===old.name.trim());
+      if(existing){
+        if(existing.location!==old.location.trim() || existing.rooms!==Number(old.rooms)){
+          throw new Error("Jina la nyumba limetumika kwa taarifa tofauti: "+old.name);
+        }
+        continue;
+      }
+      const saved=await apiRequest("/houses",{method:"POST",body:JSON.stringify({
+        name:old.name,location:old.location,rooms:Number(old.rooms)
+      })});
+      current.push(saved);
+    }
+    if(JSON.stringify(items)===JSON.stringify(legacyHouses())){
+      localStorage.setItem("mollelHousesImported","yes");
+      document.getElementById("importHouses").hidden=true;
+      document.getElementById("exportHouses").hidden=true;
+    }
+    await loadData();
+    alert("Nyumba za zamani zimehamishwa.");
+  } catch(error) {
+    alert("Uhamishaji umeshindikana. "+error.message);
+  }
+}
+
+document.getElementById("houseImportFile").addEventListener("change",async function(){
+  const file=this.files[0];
+  if(!file) return;
+  try {
+    const items=JSON.parse(await file.text());
+    if(!Array.isArray(items)) throw new Error("Invalid file");
+    if(confirm("Unataka kuhamisha nyumba zilizopo kwenye faili?")) await importLocalHouses(items);
+  } catch(error) {
+    alert("Faili la nyumba halijasomeka.");
+  } finally {
+    this.value="";
+  }
+});
 
 function openModal(id){
   document.getElementById(id).classList.add("show");
@@ -310,22 +424,24 @@ function openTenantModal(){
 }
 
 // KUONGEZA NYUMBA
-document.getElementById("houseForm").addEventListener("submit",function(e){
+document.getElementById("houseForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
   const house={
-    id:Date.now(),
     name:document.getElementById("houseName").value.trim(),
     location:document.getElementById("houseLocation").value.trim(),
     rooms:Number(document.getElementById("houseRooms").value)
   };
-
-  houses.push(house);
-  saveData();
-  renderAll();
-  this.reset();
-  closeModal("houseModal");
-  alert("Nyumba imeongezwa kikamilifu.");
+  try {
+    const saved=await apiRequest("/houses",{method:"POST",body:JSON.stringify(house)});
+    houses.push(saved);
+    await loadData();
+    this.reset();
+    closeModal("houseModal");
+    alert("Nyumba imehifadhiwa kwenye backend.");
+  } catch(error) {
+    alert("Imeshindikana kuhifadhi nyumba. Hakikisha jina halijatumika na taarifa za vyumba ni sahihi.");
+  }
 });
 
 // KUJAZA ORODHA YA NYUMBA KWENYE FOMU
@@ -345,11 +461,11 @@ function updateHouseOptions(){
 }
 
 // KUONGEZA MIEZI MITATU
-function addThreeMonths(dateString){
+function addMonths(dateString, months){
   const date=new Date(dateString+"T12:00:00");
   const day=date.getDate();
   date.setDate(1);
-  date.setMonth(date.getMonth()+3);
+  date.setMonth(date.getMonth()+months);
   const lastDay=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
   date.setDate(Math.min(day,lastDay));
 
@@ -378,11 +494,12 @@ document.getElementById("tenantForm").addEventListener("submit",async function(e
     phone:document.getElementById("tenantPhone").value.trim(),
     landlordName:document.getElementById("landlordName").value.trim(),
     landlordPhone:document.getElementById("landlordPhone").value.trim(),
+    houseId:house.id,
     houseName:house.name,
     room:room,
     rent:Number(document.getElementById("tenantRent").value),
     paymentPeriodMonths:Number(document.getElementById("paymentPeriodMonths").value),
-    nextPaymentDate:addThreeMonths(start)
+    nextPaymentDate:addMonths(start, Number(document.getElementById("paymentPeriodMonths").value))
   };
 
   if(!tenant.name || !tenant.phone || tenant.rent<=0){
@@ -486,6 +603,13 @@ function renderTenants(){
     });
 
     const action=document.createElement("td");
+    if(t.houseId==null){
+      const linkButton=document.createElement("button");
+      linkButton.className="remind";
+      linkButton.textContent="Unganisha nyumba";
+      linkButton.onclick=()=>openHouseLink(t);
+      action.appendChild(linkButton);
+    }
     const paidButton=document.createElement("button");
     paidButton.className="remind";
     paidButton.textContent="Rekodi malipo";
@@ -576,17 +700,14 @@ function sendReminder(t){
 }
 
 // KUFUTA NYUMBA
-function deleteHouse(id){
-  if(tenants.some(t=>t.houseId===id)){
-    alert("Nyumba hii ina mpangaji. Mtoe mpangaji kwanza.");
-    return;
-  }
-
+async function deleteHouse(id){
   if(!confirm("Una uhakika unataka kufuta nyumba?"))return;
-
-  houses=houses.filter(h=>h.id!==id);
-  saveData();
-  renderAll();
+  try {
+    await apiRequest("/houses/"+id,{method:"DELETE"});
+    await loadData();
+  } catch(error) {
+    alert("Imeshindikana kufuta nyumba. Huenda bado ina mpangaji.");
+  }
 }
 
 // KUFUTA MPANGAJI
@@ -600,13 +721,94 @@ async function deleteTenant(id){
   } catch(error) { alert("Imeshindikana kumfuta mpangaji kutoka backend."); }
 }
 
-async function markPaymentReceived(tenant){
+function openHouseLink(tenant){
+  if(!houses.length){ alert("Ongeza nyumba kwanza."); return; }
+  linkingTenant=tenant;
+  document.getElementById("linkDescription").textContent=
+    tenant.name+" · Nyumba ya awali: "+tenant.houseName+" · Chumba "+tenant.room;
+  const select=document.getElementById("linkHouse");
+  select.replaceChildren(new Option("-- Chagua nyumba --",""));
+  houses.forEach(h=>{
+    const occupied=tenants.some(t=>t.id!==tenant.id && t.houseId===h.id && t.room===tenant.room);
+    if(tenant.room<=h.rooms && !occupied){
+      select.add(new Option(h.name+" · "+h.location,String(h.id)));
+    }
+  });
+  openModal("linkModal");
+}
+
+document.getElementById("linkForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(!linkingTenant) return;
+  const button=this.querySelector('[type="submit"]');
+  button.disabled=true;
   try {
-    const updated=await apiRequest("/tenants/"+tenant.id+"/payment-received",{method:"POST"});
-    tenants=tenants.map(t=>t.id===tenant.id?toTenantView(updated):t);
-    renderAll();
-    alert("Malipo yamewekwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
-  } catch(error) { alert("Imeshindikana kusasisha tarehe ya malipo."); }
+    await apiRequest("/tenants/"+linkingTenant.id+"/house",{
+      method:"PUT",body:JSON.stringify({houseId:Number(document.getElementById("linkHouse").value)})
+    });
+    closeModal("linkModal");
+    linkingTenant=null;
+    await loadData();
+    alert("Mpangaji ameunganishwa na nyumba.");
+  } catch(error) {
+    alert("Imeshindikana kuunganisha. Hakikisha chumba kipo na hakijakaliwa.");
+  } finally { button.disabled=false; }
+});
+
+function localToday(){
+  const now=new Date();
+  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+
+function markPaymentReceived(tenant){
+  if(tenant.houseId==null){ openHouseLink(tenant); return; }
+  payingTenant=tenant;
+  document.getElementById("paymentDescription").textContent=
+    tenant.name+" · "+tenant.houseName+" · Chumba "+tenant.room+" · "+money(tenant.rent)+
+    " · Tarehe ya kodi "+formatDate(tenant.endDate);
+  const date=document.getElementById("paidOn");
+  date.value=localToday();
+  date.max=localToday();
+  openModal("paymentModal");
+}
+
+document.getElementById("paymentForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(!payingTenant) return;
+  const button=this.querySelector('[type="submit"]');
+  button.disabled=true;
+  try {
+    const updated=await apiRequest("/tenants/"+payingTenant.id+"/payment-received",{
+      method:"POST",body:JSON.stringify({
+        paidOn:document.getElementById("paidOn").value,expectedDueDate:payingTenant.nextPaymentDate
+      })
+    });
+    closeModal("paymentModal");
+    payingTenant=null;
+    await loadData();
+    alert("Malipo yamehifadhiwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
+  } catch(error) {
+    alert("Imeshindikana kurekodi malipo. Pakia ukurasa upya kuangalia tarehe na historia.");
+  } finally { button.disabled=false; }
+});
+
+function renderPayments(){
+  const body=document.getElementById("paymentsBody");
+  body.replaceChildren();
+  if(!payments.length){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna malipo yaliyorekodiwa bado.</td></tr>';
+    return;
+  }
+  payments.forEach(p=>{
+    const row=document.createElement("tr");
+    [p.tenantName,p.houseName+" - Chumba "+p.room,money(p.amount),
+      formatDate(p.paidOn),formatDate(p.dueDate),formatDate(p.nextDueDate)].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
 }
 
 // TAKWIMU ZA DASHBOARD
@@ -616,13 +818,14 @@ function updateStats(){
   document.getElementById("totalHouses").textContent=houses.length;
   document.getElementById("totalRooms").textContent=rooms;
   document.getElementById("totalTenants").textContent=tenants.length;
-  document.getElementById("availableRooms").textContent=rooms-tenants.length;
+  document.getElementById("availableRooms").textContent=rooms-tenants.filter(t=>t.houseId!=null).length;
 }
 
 // KUONYESHA TAARIFA ZOTE
 function renderAll(){
   renderHouses();
   renderTenants();
+  renderPayments();
   renderReminders();
   updateStats();
 }
@@ -637,7 +840,10 @@ document.querySelectorAll(".nav-link").forEach(link=>{
 
 // KUANZA MFUMO
 renderAll();
-loadTenants();
+const hasLegacy=Boolean(legacyHouses().length && !localStorage.getItem("mollelHousesImported"));
+document.getElementById("importHouses").hidden=!hasLegacy;
+document.getElementById("exportHouses").hidden=!hasLegacy;
+loadData();
 </script>
 </body>
 </html>
