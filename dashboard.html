@@ -308,7 +308,7 @@
 
 <script>
   // API iko kwenye seva inayotoa ukurasa huu.
-  const API_BASE = (window.KODI_API_BASE || window.location.origin).replace(/\/$/, "") + "/api";
+  const API_BASE = (window.KODI_API_BASE || "http://localhost:8080").replace(/\/$/, "") + "/api";
   let houses = [];
   let tenants = [];
   let payments = [];
