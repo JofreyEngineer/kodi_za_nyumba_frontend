@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - onesmo's property</title>
+<title>Kodi za Nyumba</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
@@ -15,14 +15,20 @@
   --light:#e7f7ed;
   --page:#f3f7f4;
   --text:#183629;
-  --muted:#718078;
+  --muted:#52675b;
   --white:#fff;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);font-family:Inter,Arial,sans-serif;color:var(--text)}
 button,input,select{font-family:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #d48910!important;outline-offset:3px}
+button,a{touch-action:manipulation}
+button:disabled{opacity:.6;cursor:wait}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:16px}
 .layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:var(--dark);color:white;padding:25px 15px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column}
+.sidebar{overflow-y:auto;width:245px;background:var(--dark);color:white;padding:25px 15px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column}
 .logo{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;margin:0 8px 45px}
 .logo-mark{width:42px;height:42px;border-radius:12px;background:#8ce8b5;color:var(--dark);display:grid;place-items:center;font-size:18px}
 .menu-title{font-size:10px;letter-spacing:1.5px;color:#a8cbb9;margin:0 12px 12px}
@@ -42,13 +48,13 @@ button,input,select{font-family:inherit}
 .stat{background:white;border:1px solid #e5eee8;border-radius:13px;padding:20px;box-shadow:0 5px 18px #153e2910}
 .stat-icon{height:43px;width:43px;border-radius:12px;background:var(--light);color:var(--green);display:grid;place-items:center;font-size:22px}
 .stat h2{font-size:28px;margin:15px 0 5px;color:var(--dark)}
-.stat p{font-size:11px;color:var(--muted);margin:0}
+.stat p{font-size:13px;color:var(--muted);margin:0}
 .stat h2{overflow-wrap:anywhere}
 .summary-note{font-size:12px;color:var(--muted);margin:-10px 0 22px}
 .panel{background:white;border:1px solid #e4ede7;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 5px 18px #153e2908}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
 .panel-head h2{font-size:17px;margin:0;color:var(--dark)}
-.btn{border:0;background:var(--green);color:white;border-radius:8px;padding:11px 15px;font-weight:700;font-size:12px;cursor:pointer}
+.btn{min-height:42px;border:0;background:var(--green);color:white;border-radius:8px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer}
 .btn:hover{background:#065f3d}
 .btn i{font-size:15px;margin-right:5px}
 .house-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
@@ -66,12 +72,12 @@ button,input,select{font-family:inherit}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th{background:#edf7f1;color:#28543e;text-align:left;font-size:10px;padding:13px;text-transform:uppercase}
-td{padding:14px 13px;border-bottom:1px solid #edf2ee;font-size:12px}
+td{padding:14px 13px;border-bottom:1px solid #edf2ee;font-size:14px}
 .badge{display:inline-block;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:700}
 .good{background:#e2f8eb;color:#08794b}
 .warning{background:#fff4d9;color:#986500}
 .danger{background:#ffebeb;color:#bd3535}
-.remind{background:#eaf8ef;color:#08794f;border:1px solid #c8ead6;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:700}
+.remind{display:inline-block;margin:3px 4px 3px 0;min-height:36px;background:#eaf8ef;color:#08794f;border:1px solid #c8ead6;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:700}
 .empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
 .empty i{display:block;font-size:35px;color:var(--green);margin-bottom:10px}
 .modal{display:none;position:fixed;inset:0;background:#09291dbb;z-index:10;align-items:center;justify-content:center;padding:15px}
@@ -80,8 +86,8 @@ td{padding:14px 13px;border-bottom:1px solid #edf2ee;font-size:12px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-head h2{font-size:19px;margin:0;color:var(--dark)}
 .close{border:0;background:#edf3ef;border-radius:8px;font-size:22px;cursor:pointer;width:32px;height:32px}
-label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}
-input,select{width:100%;padding:12px;border:1px solid #dce9e0;border-radius:8px;outline:none;font-size:13px}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #dce9e0;border-radius:8px;font-size:16px}
 input:focus,select:focus{border-color:var(--green)}
 .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .cancel{background:#edf3ef;color:#465d50;border:0;padding:11px 15px;border-radius:8px;cursor:pointer}
@@ -91,53 +97,90 @@ input:focus,select:focus{border-color:var(--green)}
  .sidebar{width:200px}.main{margin-left:200px;width:calc(100% - 200px);padding:20px}
  .stats{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:600px){
- .sidebar{width:65px;padding:20px 8px}
- .logo{margin:0 0 35px;justify-content:center}
- .logo span,.menu-title,.nav-link span,.profile div:not(.avatar){display:none}
- .nav-link{justify-content:center;padding:13px 5px}
- .profile{justify-content:center;padding:15px 0}
- .main{margin-left:65px;width:calc(100% - 65px);padding:12px}
- .header{padding:17px}.header h1{font-size:20px}
- .stats{gap:9px}.stat{padding:13px}.stat h2{font-size:23px}
- .stat p{font-size:10px}.panel{padding:14px}
+ .help-box{background:#fff;border:1px solid #dce9e0;border-radius:12px;padding:14px 18px;margin:0 0 22px}
+.help-box summary{cursor:pointer;font-weight:700;color:var(--dark)}
+.help-box ol{padding-left:22px;margin:12px 0 2px;line-height:1.8}
+.search-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search-row label{margin:0;flex:1;min-width:180px}
+.search-row input{display:block;margin-top:5px}
+.search-row .cancel{min-height:42px}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff4d9;color:#674800;border:1px solid #e6c76b;padding:14px;border-radius:10px;margin-bottom:18px}
+.toast{position:fixed;bottom:18px;right:18px;z-index:30;background:#073b2b;color:white;padding:14px 18px;border-radius:10px;box-shadow:0 4px 18px #0003;max-width:min(440px,calc(100vw - 36px));display:flex;align-items:center;gap:12px}
+.toast button{background:transparent;border:1px solid #ffffff70;color:white;border-radius:6px;cursor:pointer;padding:5px 9px;font-size:16px}
+.action-group{display:flex;gap:5px;flex-wrap:wrap}
+.action-group .delete{margin:3px 0}
+@media(max-width:700px){
+ .layout{display:block}
+ .sidebar{position:static;width:auto;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible}
+ .logo{grid-column:1/-1;margin:0 0 6px;justify-content:flex-start}
+ .menu-title,.profile{display:none}
+ .nav-link{margin:0;justify-content:center;padding:10px 4px;gap:5px;font-size:12px;text-align:center}
+ .nav-link i{font-size:16px}
+ .nav-link.active{border-left:0;border-bottom:3px solid #55e3a0}
+ .main{margin:0;width:100%;padding:12px}
+ .header{padding:17px}.header h1{font-size:21px}
+ .stats{gap:9px}.stat{padding:13px}.stat h2{font-size:21px}
+ .stat p{font-size:12px}.panel{padding:14px}
  .panel-head{align-items:flex-start;flex-wrap:wrap}
+ .table-wrap{overflow:visible}
+ .table-wrap table{display:block;min-width:0}
+ .table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .table-wrap tbody,.table-wrap tr{display:block}
+ .table-wrap tbody tr{border:1px solid #dce9e0;border-radius:10px;padding:8px;margin:0 0 10px}
+ .table-wrap td{display:block;border:0;padding:5px 7px;overflow-wrap:anywhere}
+ .table-wrap td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:700}
+ .table-wrap td.empty{padding:15px}
+ .modal-content{padding:17px}
 }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 
 <body>
 <div class="layout">
 
-<aside class="sidebar">
+<nav class="sidebar" aria-label="Menu kuu">
   <div class="logo">
     <div class="logo-mark">OP</div>
-    <span>ONESMO'S PROPERTY</span>
+    <span>KODI ZA NYUMBA</span>
   </div>
 
   <div class="menu-title">MENU</div>
-  <a href="#dashboard" class="nav-link active"><i class="ti ti-layout-dashboard"></i><span>DASHBOARD</span></a>
-  <a href="#houses" class="nav-link"><i class="ti ti-home"></i><span>HOUSES</span></a>
-  <a href="#tenants" class="nav-link"><i class="ti ti-users"></i><span>TENANTS</span></a>
-  <a href="#payments" class="nav-link"><i class="ti ti-receipt"></i><span>MALIPO</span></a>
-  <a href="#reminders" class="nav-link"><i class="ti ti-message"></i><span>REMINDERS</span></a>
+  <a href="#dashboard" class="nav-link active" aria-current="location"><i class="ti ti-layout-dashboard"></i><span>Muhtasari</span></a>
+  <a href="#houses" class="nav-link"><i class="ti ti-home"></i><span>Nyumba</span></a>
+  <a href="#tenants" class="nav-link"><i class="ti ti-users"></i><span>Wapangaji</span></a>
+  <a href="#payments" class="nav-link"><i class="ti ti-receipt"></i><span>Malipo</span></a>
+  <a href="#reminders" class="nav-link"><i class="ti ti-message"></i><span>Vikumbusho</span></a>
 
   <div class="profile">
     <div class="avatar">OM</div>
     <div><strong>ONESMO MOLLEL</strong><small>Msimamizi</small></div>
   </div>
-</aside>
+</nav>
 
 <main class="main" id="dashboard">
 
   <header class="header">
-    <h1>WELCOME TO ONESMO'S HOUSE'S</h1>
-    <p>Simamia nyumba, wapangaji na kodi zao kwa urahisi.</p>
+    <h1>Karibu kwenye Kodi za Nyumba</h1>
+    <p>Simamia nyumba, wapangaji na malipo. Tumia menyu kwenda kwenye kila sehemu.</p>
   </header>
+  <div id="connectionNotice" class="notice" hidden role="status">
+    <span>Imeshindikana kupata taarifa. Hakikisha backend imewashwa, kisha jaribu tena.</span>
+    <button class="btn" type="button" onclick="loadData()">Jaribu tena</button>
+  </div>
+  <details class="help-box">
+    <summary>Msaada wa kuanza kutumia mfumo</summary>
+    <ol>
+      <li>Fungua <a href="#houses">Nyumba</a> na uongeze nyumba pamoja na idadi ya vyumba.</li>
+      <li>Fungua <a href="#tenants">Wapangaji</a> na usajili mpangaji kwenye nyumba na chumba chake.</li>
+      <li>Ukikipokea kodi, chagua Rekodi malipo. Historia itaonekana kwenye <a href="#payments">Malipo</a>.</li>
+      <li>Fungua <a href="#reminders">Vikumbusho</a> kuona tarehe za kodi na historia ya SMS.</li>
+    </ol>
+  </details>
 
-  <section class="stats">
+  <section class="stats" aria-label="Muhtasari wa nyumba">
     <div class="stat">
-      <div class="stat-icon"><i class="ti ti-home"></i></div>
+      <div class="stat-icon" aria-hidden="true"><i class="ti ti-home"></i></div>
       <h2 id="totalHouses">0</h2><p>Jumla ya Nyumba</p>
     </div>
     <div class="stat">
@@ -165,7 +208,7 @@ input:focus,select:focus{border-color:var(--green)}
 
   <section class="panel" id="houses">
     <div class="panel-head">
-      <h2>HOUSES</h2>
+      <h2>Nyumba</h2>
       <button class="btn" id="importHouses" hidden onclick="importLocalHouses()">Hamisha nyumba za zamani</button>
       <button class="btn" id="exportHouses" hidden onclick="exportLocalHouses()">Pakua nyumba za zamani</button>
       <button class="btn" type="button" onclick="document.getElementById('houseImportFile').click()">Pakia nyumba</button>
@@ -177,9 +220,16 @@ input:focus,select:focus{border-color:var(--green)}
 
   <section class="panel" id="tenants">
     <div class="panel-head">
-      <h2>TENANTS</h2>
+      <h2>Wapangaji</h2>
       <button class="btn" onclick="openTenantModal()"><i class="ti ti-plus"></i> Sajili Mpangaji</button>
     </div>
+    <div class="search-row">
+      <label for="tenantSearch">Tafuta mpangaji
+        <input id="tenantSearch" type="search" placeholder="Jina, simu, nyumba au chumba">
+      </label>
+      <button class="cancel" id="clearTenantSearch" type="button">Futa utafutaji</button>
+    </div>
+    <p id="tenantSearchCount" aria-live="polite"></p>
     <div class="table-wrap">
       <table>
         <thead><tr>
@@ -202,7 +252,7 @@ input:focus,select:focus{border-color:var(--green)}
   </section>
 
   <section class="panel" id="reminders">
-    <div class="panel-head"><h2>REMINDERS</h2></div>
+    <div class="panel-head"><h2>Vikumbusho</h2></div>
     <div class="table-wrap">
       <table>
         <thead><tr>
@@ -213,6 +263,12 @@ input:focus,select:focus{border-color:var(--green)}
       </table>
     </div>
     <div class="preview" id="messagePreview"></div>
+    <h3>Historia ya SMS</h3>
+    <p class="summary-note">Inaonyesha maombi 100 ya mwisho kwa kila mpokeaji.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mpangaji</th><th>Nyumba</th><th>Mpokeaji</th><th>Tarehe ya Kodi</th><th>Wakati</th><th>Hali</th></tr></thead>
+      <tbody id="smsHistoryBody"></tbody>
+    </table></div>
   </section>
 </main>
 </div>
@@ -221,12 +277,12 @@ input:focus,select:focus{border-color:var(--green)}
 <div class="modal" id="houseModal">
   <div class="modal-content">
     <div class="modal-head">
-      <h2>ADD HOUSE</h2>
+      <h2>Ongeza nyumba</h2>
       <button class="close" onclick="closeModal('houseModal')">&times;</button>
     </div>
     <form id="houseForm">
       <label>Jina la Nyumba</label>
-      <input id="houseName" placeholder="Mfano: Nyumb ya msasani" required>
+      <input id="houseName" placeholder="Mfano: Nyumba ya Msasani" required>
 
       <label>Eneo la Nyumba</label>
       <input id="houseLocation" placeholder="Mfano: Morombo, Arusha" required>
@@ -268,7 +324,7 @@ input:focus,select:focus{border-color:var(--green)}
       <label>Namba ya Chumba</label>
       <input id="tenantRoom" type="number" min="1" required>
 
-      <label>Kodi ya Miezi Mitatu (TZS)</label>
+      <label>Kiasi cha kodi kwa kipindi cha malipo (TZS)</label>
       <input id="tenantRent" type="number" min="1" placeholder="Mfano: 300000" required>
 
       <label>Malipo hufanyika kila baada ya miezi</label>
@@ -317,6 +373,11 @@ input:focus,select:focus{border-color:var(--green)}
   </div>
 </div>
 
+<div id="noticeToast" class="toast" hidden>
+  <span id="noticeText" role="status" aria-live="polite"></span>
+  <button type="button" aria-label="Funga ujumbe" onclick="hideNotice()">×</button>
+</div>
+
 <script>
 // API iko kwenye seva inayotoa ukurasa huu.
 const API_BASE = (window.KODI_API_BASE || window.location.origin).replace(/\/$/, "") + "/api";
@@ -324,6 +385,7 @@ let houses = [];
 let tenants = [];
 let payments = [];
 let summary = null;
+let smsHistory = [];
 let linkingTenant = null;
 let payingTenant = null;
 
@@ -343,18 +405,23 @@ async function apiRequest(path, options={}){
 
 async function loadData(){
   try {
-    const [houseData, tenantData, paymentData, summaryData]=await Promise.all([
-      apiRequest("/houses"), apiRequest("/tenants"), apiRequest("/payments"), apiRequest("/dashboard/summary")
+    const [houseData, tenantData, paymentData, summaryData, smsData]=await Promise.all([
+      apiRequest("/houses"), apiRequest("/tenants"), apiRequest("/payments"), apiRequest("/dashboard/summary"),
+      apiRequest("/reminders/history")
     ]);
     houses=houseData;
     tenants=tenantData.map(toTenantView);
     payments=paymentData;
     summary=summaryData;
+    smsHistory=smsData;
+    document.getElementById("connectionNotice").hidden=true;
     renderAll();
   } catch(error) {
     summary=null;
+    document.getElementById("connectionNotice").hidden=false;
     updateStats();
     document.getElementById("summaryNote").textContent="Takwimu hazikupatikana. Hakikisha backend mpya imewashwa.";
+    document.getElementById("smsHistoryBody").innerHTML='<tr><td colspan="6" class="empty">Historia ya SMS haipatikani.</td></tr>';
     document.getElementById("houseGrid").textContent="Imeshindikana kupata taarifa kutoka backend. Hakikisha Spring Boot imewashwa.";
     document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani.</td></tr>';
     document.getElementById("paymentsBody").innerHTML='<tr><td colspan="6" class="empty">Historia haipatikani.</td></tr>';
@@ -402,9 +469,9 @@ async function importLocalHouses(items=legacyHouses()){
       document.getElementById("exportHouses").hidden=true;
     }
     await loadData();
-    alert("Nyumba za zamani zimehamishwa.");
+    notify("Nyumba za zamani zimehamishwa.");
   } catch(error) {
-    alert("Uhamishaji umeshindikana. "+error.message);
+    notify("Uhamishaji umeshindikana. "+error.message);
   }
 }
 
@@ -416,24 +483,55 @@ document.getElementById("houseImportFile").addEventListener("change",async funct
     if(!Array.isArray(items)) throw new Error("Invalid file");
     if(confirm("Unataka kuhamisha nyumba zilizopo kwenye faili?")) await importLocalHouses(items);
   } catch(error) {
-    alert("Faili la nyumba halijasomeka.");
+    notify("Faili la nyumba halijasomeka.");
   } finally {
     this.value="";
   }
 });
 
-function openModal(id){
-  document.getElementById(id).classList.add("show");
+let previousFocus=null;
+let activeModal=null;
+let noticeTimer;
+function hideNotice(){document.getElementById("noticeToast").hidden=true;clearTimeout(noticeTimer);}
+function notify(text){
+  document.getElementById("noticeText").textContent=text;
+  document.getElementById("noticeToast").hidden=false;
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(hideNotice,9000);
 }
-
+function openModal(id){
+  const modal=document.getElementById(id);
+  previousFocus=document.activeElement;
+  activeModal=modal;
+  modal.classList.add("show");
+  modal.setAttribute("role","dialog");
+  modal.setAttribute("aria-modal","true");
+  const heading=modal.querySelector("h2");
+  if(heading){heading.id=id+"Title";modal.setAttribute("aria-labelledby",heading.id);}
+  document.body.style.overflow="hidden";
+  (modal.querySelector("input:not([type=hidden]),select")||modal.querySelector("button")).focus();
+}
 function closeModal(id){
   document.getElementById(id).classList.remove("show");
+  activeModal=null;
+  document.body.style.overflow="";
+  if(previousFocus && previousFocus.isConnected) previousFocus.focus();
+  previousFocus=null;
 }
+document.addEventListener("keydown",event=>{
+  if(!activeModal) return;
+  if(event.key==="Escape"){event.preventDefault();closeModal(activeModal.id);return;}
+  if(event.key!=="Tab") return;
+  const items=[...activeModal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]")];
+  if(!items.length) return;
+  if(event.shiftKey && document.activeElement===items[0]){event.preventDefault();items.at(-1).focus();}
+  else if(!event.shiftKey && document.activeElement===items.at(-1)){event.preventDefault();items[0].focus();}
+});
 
 function openTenantModal(){
   updateHouseOptions();
   if(houses.length===0){
-    alert("Tafadhali ongeza nyumba kwanza.");
+    notify("Tafadhali ongeza nyumba kwanza.");
     return;
   }
   openModal("tenantModal");
@@ -454,9 +552,9 @@ document.getElementById("houseForm").addEventListener("submit",async function(e)
     await loadData();
     this.reset();
     closeModal("houseModal");
-    alert("Nyumba imehifadhiwa kwenye backend.");
+    notify("Nyumba imehifadhiwa kwenye backend.");
   } catch(error) {
-    alert("Imeshindikana kuhifadhi nyumba. Hakikisha jina halijatumika na taarifa za vyumba ni sahihi.");
+    notify("Imeshindikana kuhifadhi nyumba. Hakikisha jina halijatumika na taarifa za vyumba ni sahihi.");
   }
 });
 
@@ -499,11 +597,11 @@ document.getElementById("tenantForm").addEventListener("submit",async function(e
   const room=Number(document.getElementById("tenantRoom").value);
   const start=document.getElementById("tenantStart").value;
 
-  if(!house){alert("Chagua nyumba.");return;}
-  if(room<1 || room>house.rooms){alert("Namba ya chumba si sahihi.");return;}
+  if(!house){notify("Chagua nyumba.");return;}
+  if(room<1 || room>house.rooms){notify("Namba ya chumba si sahihi.");return;}
 
   const occupied=tenants.some(t=>t.houseId===houseId && t.room===room);
-  if(occupied){alert("Chumba hiki tayari kina mpangaji.");return;}
+  if(occupied){notify("Chumba hiki tayari kina mpangaji.");return;}
 
   const tenant={
     name:document.getElementById("tenantName").value.trim(),
@@ -519,7 +617,7 @@ document.getElementById("tenantForm").addEventListener("submit",async function(e
   };
 
   if(!tenant.name || !tenant.phone || tenant.rent<=0){
-    alert("Jaza taarifa zote kwa usahihi.");
+    notify("Jaza taarifa zote kwa usahihi.");
     return;
   }
   try {
@@ -528,9 +626,9 @@ document.getElementById("tenantForm").addEventListener("submit",async function(e
     await loadData();
     this.reset();
     closeModal("tenantModal");
-    alert("Mpangaji amesajiliwa kwenye mfumo.");
+    notify("Mpangaji amesajiliwa kwenye mfumo.");
   } catch(error) {
-    alert("Imeshindikana kuhifadhi mpangaji. Hakikisha backend inaendelea na ujaribu tena.");
+    notify("Imeshindikana kuhifadhi mpangaji. Hakikisha backend inaendelea na ujaribu tena.");
   }
 });
 
@@ -605,11 +703,20 @@ function renderTenants(){
   body.innerHTML="";
 
   if(tenants.length===0){
-    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna wapangaji waliosajiliwa.</td></tr>';
+    document.getElementById("tenantSearchCount").textContent="";
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna wapangaji waliosajiliwa. Bonyeza Sajili Mpangaji kuanza.</td></tr>';
     return;
   }
 
-  tenants.forEach(t=>{
+  const query=document.getElementById("tenantSearch").value.trim().toLocaleLowerCase();
+  const filtered=tenants.filter(t=>[t.name,t.phone,t.houseName,String(t.room)]
+    .some(value=>String(value||"").toLocaleLowerCase().includes(query)));
+  document.getElementById("tenantSearchCount").textContent=filtered.length+" kati ya "+tenants.length+" wanaonekana.";
+  if(!filtered.length){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna mpangaji anayelingana na utafutaji.</td></tr>';
+    return;
+  }
+  filtered.forEach(t=>{
     const row=document.createElement("tr");
 
     [t.name,t.phone,t.houseName+" - Chumba "+t.room,money(t.rent),formatDate(t.endDate)].forEach(value=>{
@@ -687,9 +794,10 @@ function renderReminders(){
     row.appendChild(statusCell);
 
     const action=document.createElement("td");
-    const button=document.createElement("span");
-    button.className="badge good";
-    button.textContent="SMS za moja kwa moja";
+    const button=document.createElement("button");
+    button.className="remind";
+    button.textContent="Angalia ujumbe";
+    button.onclick=()=>sendReminder(t);
     action.appendChild(button);
     row.appendChild(action);
 
@@ -698,6 +806,30 @@ function renderReminders(){
 }
 
 // UJUMBE WA KUMKUMBUSHA MPANGAJI
+function renderSmsHistory(){
+  const body=document.getElementById("smsHistoryBody");
+  body.replaceChildren();
+  if(!smsHistory.length){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna majaribio ya SMS yaliyorekodiwa bado.</td></tr>';
+    return;
+  }
+  const labels={
+    PENDING:"Inasubiri matokeo", SUBMITTED:"Beem imepokea ombi", REJECTED:"Beem imekataa",
+    UNKNOWN:"Matokeo hayajulikani", DISABLED:"SMS zimezimwa"
+  };
+  smsHistory.forEach(item=>{
+    const row=document.createElement("tr");
+    const when=new Date(item.attemptedAt).toLocaleString("sw-TZ",{timeZone:"Africa/Dar_es_Salaam"});
+    [item.tenantName,item.houseName,item.recipientType==="TENANT"?"Mpangaji":"Mwenye nyumba",
+     formatDate(item.dueDate),when,labels[item.status]||item.status].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+
 function sendReminder(t){
   const message="Habari "+t.name+
     ", tunakukumbusha kuwa muda wa kodi yako ya nyumba "+t.houseName+
@@ -728,7 +860,7 @@ async function deleteHouse(id){
     await apiRequest("/houses/"+id,{method:"DELETE"});
     await loadData();
   } catch(error) {
-    alert("Imeshindikana kufuta nyumba. Huenda bado ina mpangaji.");
+    notify("Imeshindikana kufuta nyumba. Huenda bado ina mpangaji.");
   }
 }
 
@@ -740,11 +872,11 @@ async function deleteTenant(id){
     await apiRequest("/tenants/"+id,{method:"DELETE"});
     tenants=tenants.filter(t=>t.id!==id);
     await loadData();
-  } catch(error) { alert("Imeshindikana kumfuta mpangaji kutoka backend."); }
+  } catch(error) { notify("Imeshindikana kumfuta mpangaji kutoka backend."); }
 }
 
 function openHouseLink(tenant){
-  if(!houses.length){ alert("Ongeza nyumba kwanza."); return; }
+  if(!houses.length){ notify("Ongeza nyumba kwanza."); return; }
   linkingTenant=tenant;
   document.getElementById("linkDescription").textContent=
     tenant.name+" · Nyumba ya awali: "+tenant.houseName+" · Chumba "+tenant.room;
@@ -771,9 +903,9 @@ document.getElementById("linkForm").addEventListener("submit",async function(e){
     closeModal("linkModal");
     linkingTenant=null;
     await loadData();
-    alert("Mpangaji ameunganishwa na nyumba.");
+    notify("Mpangaji ameunganishwa na nyumba.");
   } catch(error) {
-    alert("Imeshindikana kuunganisha. Hakikisha chumba kipo na hakijakaliwa.");
+    notify("Imeshindikana kuunganisha. Hakikisha chumba kipo na hakijakaliwa.");
   } finally { button.disabled=false; }
 });
 
@@ -808,9 +940,9 @@ document.getElementById("paymentForm").addEventListener("submit",async function(
     closeModal("paymentModal");
     payingTenant=null;
     await loadData();
-    alert("Malipo yamehifadhiwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
+    notify("Malipo yamehifadhiwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
   } catch(error) {
-    alert("Imeshindikana kurekodi malipo. Pakia ukurasa upya kuangalia tarehe na historia.");
+    notify("Imeshindikana kurekodi malipo. Pakia ukurasa upya kuangalia tarehe na historia.");
   } finally { button.disabled=false; }
 });
 
@@ -855,24 +987,54 @@ function updateStats(){
   overdueLabel.textContent="Kodi Zilizochelewa · "+summary.overdueCount+" rekodi";
   note.textContent="Mapato yanatokana na malipo yaliyorekodiwa mwezi huu. Kodi zilizochelewa zinahesabiwa kwa tarehe ya malipo iliyopita.";
   if(summary.unlinkedTenants){
-    note.textContent+=" Wapangaji "+summary.unlinkedTenants+" hawajahusishwa na chumba halali; wakamilishe kwenye TENANTS.";
+    note.textContent+=" Wapangaji "+summary.unlinkedTenants+" hawajahusishwa na chumba halali; wakamilishe kwenye Wapangaji.";
   }
 }
 
 // KUONYESHA TAARIFA ZOTE
+function decorateTables(){
+  document.querySelectorAll(".table-wrap table").forEach(table=>{
+    const headings=[...table.querySelectorAll("thead th")];
+    headings.forEach(th=>th.scope="col");
+    table.querySelectorAll("tbody tr").forEach(row=>{
+      [...row.cells].forEach((cell,index)=>{
+        if(cell.colSpan===1 && headings[index]) cell.dataset.label=headings[index].textContent;
+      });
+    });
+  });
+}
+
 function renderAll(){
   renderHouses();
   renderTenants();
   renderPayments();
   renderReminders();
+  renderSmsHistory();
   updateStats();
+  decorateTables();
 }
 
+document.getElementById("tenantSearch").addEventListener("input",()=>{renderTenants();decorateTables();});
+document.getElementById("clearTenantSearch").addEventListener("click",()=>{
+  const field=document.getElementById("tenantSearch");
+  field.value="";renderTenants();decorateTables();field.focus();
+});
+document.querySelectorAll(".table-wrap").forEach((wrap,index)=>{
+  wrap.tabIndex=0;
+  wrap.setAttribute("role","region");
+  wrap.setAttribute("aria-label","Jedwali "+(index+1));
+});
+document.querySelectorAll(".modal .close").forEach(button=>button.setAttribute("aria-label","Funga fomu"));
+document.querySelectorAll("label:not([for])").forEach(label=>{
+  const field=label.nextElementSibling;
+  if(field && field.id && field.matches("input,select")) label.htmlFor=field.id;
+});
 // MENU
 document.querySelectorAll(".nav-link").forEach(link=>{
   link.addEventListener("click",function(){
-    document.querySelectorAll(".nav-link").forEach(item=>item.classList.remove("active"));
+    document.querySelectorAll(".nav-link").forEach(item=>{item.classList.remove("active");item.removeAttribute("aria-current");});
     this.classList.add("active");
+    this.setAttribute("aria-current","location");
   });
 });
 

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taarifa za Mpangaji</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f4;color:#183629;font:16px/1.55 system-ui,Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px}
+a{color:#08794f;font-weight:700}
+header,section{background:white;border:1px solid #dce9e0;border-radius:15px;padding:22px;margin:18px 0}
+h1,h2{color:#073b2b;margin:0 0 12px}
+h1{font-size:26px}h2{font-size:19px}
+form .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:650;font-size:14px}
+input,select{display:block;width:100%;padding:11px;border:1px solid #cbded1;border-radius:8px;margin-top:5px;font:inherit;background:white;color:inherit}
+button{border:0;background:#08794f;color:white;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #d48910;outline-offset:3px}
+.hint{color:#52675b;font-size:14px;margin:0 0 14px}
+.form-status{font-weight:650;margin:8px 0;min-height:1.5em}
+#message{min-height:24px;font-weight:650}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e1ebe4}
+th{background:#edf7f1;font-size:12px}
+@media(max-width:600px){
+ main{padding:12px}form .fields{grid-template-columns:1fr}header,section{padding:15px}
+ .table-wrap{overflow:visible}table,tbody,tr{display:block;min-width:0}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tbody tr{border:1px solid #dce9e0;border-radius:10px;padding:8px;margin-bottom:10px}
+ td{display:block;padding:5px;border:0;overflow-wrap:anywhere}
+ td[data-label]::before{content:attr(data-label);display:block;color:#52675b;font-size:11px;font-weight:700}
+}
+</style>
+</head>
+<body>
+<main>
+<a href="dashboard.html#tenants">← Rudi kwenye dashboard</a>
+<header><h1>Taarifa za Mpangaji</h1><p id="message" role="status" aria-live="polite">Inapakia taarifa…</p></header>
+<section>
+<h2>Hariri taarifa</h2>
+<p class="hint">Sasisha taarifa za mpangaji na uchague nyumba pamoja na chumba chake.</p>
+<form id="detailsForm">
+<div class="fields">
+<label>Jina la mpangaji<input id="name" required></label>
+<label>Namba ya simu<input id="phone" type="tel" required></label>
+<label>Jina la mwenye nyumba<input id="landlordName" required></label>
+<label>Simu ya mwenye nyumba<input id="landlordPhone" type="tel" required></label>
+<label>Nyumba<select id="houseId" required></select></label>
+<label>Chumba<input id="room" type="number" min="1" required></label>
+<label>Kodi (TZS)<input id="rent" type="number" min="1" required></label>
+<label>Kipindi cha malipo (miezi)<input id="period" type="number" min="1" max="12" required></label>
+</div>
+<button type="submit">Hifadhi taarifa</button>
+<p id="detailsStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section>
+<h2>Tarehe inayofuata ya kodi</h2>
+<p class="hint">Tumia sehemu hii kurekebisha tarehe ya malipo inayotarajiwa.</p>
+<form id="dateForm">
+<label>Tarehe<input id="nextDate" type="date" required></label>
+<button type="submit">Sasisha tarehe</button>
+<p id="dateStatus" class="form-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section>
+<h2>Historia ya malipo ya mpangaji</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Nyumba</th><th>Kiasi</th><th>Alilipa</th><th>Tarehe ya kodi</th><th>Inayofuata</th></tr></thead>
+<tbody id="history"></tbody>
+</table></div>
+</section>
+</main>
+<script>
+const id=new URLSearchParams(location.search).get("id");
+const api="/api";
+const el=id=>document.getElementById(id);
+let houses=[];
+let loaded=false;
+
+async function request(path,options={}){
+  const response=await fetch(api+path,{...options,headers:{"Content-Type":"application/json"}});
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  return response.status===204 ? null : response.json();
+}
+function message(text){el("message").textContent=text;}
+function money(amount){return "TZS "+Number(amount).toLocaleString("en-US");}
+function dateText(date){return new Date(date+"T12:00:00").toLocaleDateString("sw-TZ",{day:"numeric",month:"short",year:"numeric"});}
+function updateRoomLimit(){
+  const house=houses.find(h=>h.id===Number(el("houseId").value));
+  if(house) el("room").max=house.rooms;
+  else el("room").removeAttribute("max");
+}
+function showHistory(payments){
+  const body=el("history");
+  body.replaceChildren();
+  if(!payments.length){
+    const row=body.insertRow();
+    const cell=row.insertCell();
+    cell.colSpan=5;
+    cell.textContent="Hakuna malipo yaliyorekodiwa kwa mpangaji huyu.";
+    return;
+  }
+  payments.forEach(p=>{
+    const row=body.insertRow();
+    const headings=["Nyumba","Kiasi","Alilipa","Tarehe ya kodi","Inayofuata"];
+    [p.houseName+" · Chumba "+p.room,money(p.amount),dateText(p.paidOn),
+     dateText(p.dueDate),dateText(p.nextDueDate)].forEach((value,index)=>{
+       const cell=row.insertCell();cell.textContent=value;cell.dataset.label=headings[index];
+     });
+  });
+}
+async function load(){
+  if(!id || !/^\d+$/.test(id)){message("ID ya mpangaji haipo.");return;}
+  try {
+    const [tenant,houseData,payments]=await Promise.all([
+      request("/tenants/"+id),request("/houses"),request("/payments/tenant/"+id)
+    ]);
+    houses=houseData;
+    const select=el("houseId");
+    select.replaceChildren(new Option("-- Chagua nyumba --",""));
+    houses.forEach(h=>select.add(new Option(h.name+" · "+h.location,String(h.id))));
+    select.value=tenant.houseId==null ? "" : String(tenant.houseId);
+    ["name","phone","landlordName","landlordPhone","room","rent"].forEach(key=>el(key).value=tenant[key]);
+    el("period").value=tenant.paymentPeriodMonths;
+    el("nextDate").value=tenant.nextPaymentDate;
+    updateRoomLimit();
+    showHistory(payments);
+    loaded=true;
+    message(tenant.name);
+  } catch(error) { loaded=false; message("Imeshindikana kupata taarifa. Hakikisha backend imewashwa na ukurasa ni wa mpangaji sahihi."); }
+}
+el("houseId").addEventListener("change",updateRoomLimit);
+el("detailsForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!loaded){el("detailsStatus").textContent="Taarifa bado hazijapakiwa.";return;}
+  const button=this.querySelector("button");
+  button.disabled=true;
+  try{
+    const data={
+      name:el("name").value.trim(),phone:el("phone").value.trim(),
+      landlordName:el("landlordName").value.trim(),landlordPhone:el("landlordPhone").value.trim(),
+      houseId:Number(el("houseId").value),room:Number(el("room").value),
+      rent:Number(el("rent").value),paymentPeriodMonths:Number(el("period").value)
+    };
+    await request("/tenants/"+id,{method:"PUT",body:JSON.stringify(data)});
+    el("detailsStatus").textContent="Taarifa zimehifadhiwa.";
+  }catch(error){el("detailsStatus").textContent="Imeshindikana kuhifadhi. Hakikisha chumba kipo na hakina mpangaji mwingine.";}
+  finally{button.disabled=false;}
+});
+el("dateForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!loaded){el("dateStatus").textContent="Taarifa bado hazijapakiwa.";return;}
+  const button=this.querySelector("button");
+  button.disabled=true;
+  try{
+    await request("/tenants/"+id+"/payment-date",{method:"PUT",body:JSON.stringify({nextPaymentDate:el("nextDate").value})});
+    el("dateStatus").textContent="Tarehe ya kodi imesasishwa.";
+  }catch(error){el("dateStatus").textContent="Imeshindikana kusasisha tarehe.";}
+  finally{button.disabled=false;}
+});
+load();
+</script>
+</body>
+</html>
